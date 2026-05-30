@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Per molts anys — ChatGPT Plus</title>
+<style>
+:root{
+  --bg:#eadccd;
+  --card:#fffaf5;
+  --ink:#2a211b;
+  --muted:#7d6d60;
+  --accent:#b9785a;
+  --accent-dark:#744331;
+  --line:rgba(42,33,27,.16);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 10% 8%,rgba(185,120,90,.22),transparent 28%),
+    radial-gradient(circle at 90% 92%,rgba(232,200,166,.58),transparent 34%),
+    linear-gradient(135deg,#f7f1ea,#eadccd);
+  color:var(--ink);
+  overflow-x:hidden;
+}
+.scene{
+  width:100%;
+  max-width:430px;
+  min-height:calc(100svh - 36px);
+  display:grid;
+  grid-template-rows:auto 1fr;
+  gap:12px;
+  align-items:center;
+}
+.hint{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  transition:opacity .3s ease;
+}
+.scene.open .hint{opacity:0}
+.envelope-button{
+  appearance:none;
+  border:0;
+  background:transparent;
+  padding:0;
+  width:100%;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.envelope-button:focus-visible{
+  outline:3px solid rgba(185,120,90,.45);
+  outline-offset:8px;
+  border-radius:28px;
+}
+.envelope{
+  position:relative;
+  width:100%;
+  height:calc(100svh - 72px);
+  min-height:0;
+  display:grid;
+  place-items:center;
+}
+.closed-ticket{
+  position:absolute;
+  width:100%;
+  max-width:390px;
+  min-height:0;
+  border-radius:34px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.36)),
+    repeating-linear-gradient(45deg,rgba(185,120,90,.045),rgba(185,120,90,.045) 12px,transparent 12px,transparent 24px),
+    #fffaf5;
+  border:1px solid var(--line);
+  box-shadow:0 28px 70px rgba(42,33,27,.18);
+  overflow:hidden;
+  z-index:3;
+  transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .35s ease;
+}
+.closed-ticket:before,.closed-ticket:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  transform:translateX(-50%);
+  z-index:5;
+}
+.closed-ticket:before{top:-23px}
+.closed-ticket:after{bottom:-23px}
+.ticket-fold{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(145deg,transparent 49.7%,rgba(42,33,27,.10) 50%,transparent 50.3%),
+    linear-gradient(35deg,transparent 49.7%,rgba(42,33,27,.08) 50%,transparent 50.3%);
+  opacity:.55;
+}
+.closed-content{
+  position:relative;
+  z-index:2;
+  min-height:0;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:20px 20px 36px;
+}
+.closed-title{
+  font-size:clamp(38px,11vw,60px);
+  line-height:.9;
+  letter-spacing:-.08em;
+  font-weight:950;
+  margin:0;
+}
+.closed-title span{color:var(--accent)}
+.closed-subtitle{
+  margin:18px auto 0;
+  color:var(--muted);
+  font-size:17px;
+  line-height:1.35;
+  max-width:280px;
+}
+.seal{display:none}
+.voucher{
+  position:relative;
+  width:100%;
+  max-width:430px;
+  height:100%;
+  max-height:calc(100svh - 72px);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:32px;
+  box-shadow:0 28px 70px rgba(42,33,27,.18);
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(18px) scale(.97);
+  transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .4s ease;
+  z-index:1;
+}
+.voucher:before,.voucher:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  transform:translateX(-50%);
+  z-index:2;
+}
+.voucher:before{top:-22px}
+.voucher:after{bottom:-22px}
+.inner{
+  height:calc(100% - 28px);
+  margin:14px;
+  padding:24px 18px 18px;
+  border:2px dashed rgba(42,33,27,.2);
+  border-radius:24px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.72),rgba(255,255,255,.28)),
+    repeating-linear-gradient(45deg,rgba(185,120,90,.035),rgba(185,120,90,.035) 12px,transparent 12px,transparent 24px);
+}
+.top{
+  display:grid;
+  gap:10px;
+  margin-bottom:22px;
+}
+.label{
+  justify-self:start;
+  display:inline-flex;
+  padding:8px 13px;
+  border-radius:999px;
+  background:rgba(185,120,90,.14);
+  color:var(--accent-dark);
+  font-weight:800;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.date{
+  color:var(--muted);
+  line-height:1.4;
+  font-size:12px;
+}
+h1{
+  margin:0;
+  font-size:clamp(54px,17vw,78px);
+  line-height:.9;
+  letter-spacing:-.08em;
+}
+.highlight{color:var(--accent)}
+.subtitle{
+  margin:18px 0 0;
+  font-size:clamp(23px,7vw,32px);
+  line-height:1.13;
+  letter-spacing:-.05em;
+}
+.gift{
+  margin:20px 0 16px;
+  padding:18px;
+  border-radius:22px;
+  background:linear-gradient(135deg,rgba(185,120,90,.13),rgba(232,200,166,.32));
+  border:1px solid rgba(42,33,27,.10);
+  display:grid;
+  gap:7px;
+  flex:0 0 auto;
+}
+.gift small{
+  color:var(--muted);
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  font-size:11px;
+}
+.gift strong{
+  font-size:clamp(32px,10vw,44px);
+  letter-spacing:-.05em;
+}
+.copy{
+  font-size:16px;
+  line-height:1.58;
+  color:#4a3c32;
+  margin:0;
+}
+.use-cases{
+  display:grid;
+  gap:10px;
+  margin-top:26px;
+}
+.chip{
+  background:rgba(255,255,255,.84);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:14px 15px;
+  color:#55463b;
+  font-size:14px;
+  line-height:1.35;
+  text-align:left;
+}
+.chip strong{
+  display:block;
+  color:var(--ink);
+  margin-bottom:3px;
+}
+.footer{
+  display:grid;
+  gap:18px;
+  margin-top:14px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  text-align:left;
+  flex:0 0 auto;
+}
+.signature{
+  font-family:"Brush Script MT","Segoe Script",cursive;
+  font-size:38px;
+  color:var(--ink);
+}
+.code{
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  line-height:1.45;
+}
+.birthday-message{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  column-gap:15px;
+  row-gap:4px;
+  align-items:center;
+}
+.birthday-message .code{grid-column:1/-1}
+.birthday-number{
+  font-size:68px;
+  line-height:.9;
+  font-weight:950;
+  letter-spacing:-.08em;
+  color:var(--accent);
+}
+.birthday-copy{
+  font-size:16px;
+  line-height:1.42;
+  color:#4a3c32;
+}
+.scene.open .closed-ticket{
+  transform:translateY(-18px) scale(.94);
+  opacity:0;
+  pointer-events:none;
+}
+.scene.open .voucher{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+@media (max-height:740px){
+  body{padding:12px}
+  .scene{min-height:calc(100svh - 24px)}
+  .envelope{min-height:600px}
+  .closed-ticket{min-height:460px}
+  .closed-content{min-height:460px}
+  .inner{padding:24px 20px}
+  .subtitle{font-size:25px}
+  .gift{margin:22px 0}
+  .use-cases{gap:8px;margin-top:22px}
+  .chip{font-size:13px;padding:12px 13px}
+}
+
+.confetti-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:20;
+}
+.confetti-piece{
+  position:absolute;
+  top:-18px;
+  width:9px;
+  height:15px;
+  border-radius:3px;
+  opacity:.95;
+  animation:confettiFall 1.8s cubic-bezier(.12,.8,.28,1) forwards;
+}
+@keyframes confettiFall{
+  0%{
+    transform:translate3d(0,0,0) rotate(0deg);
+    opacity:1;
+  }
+  80%{
+    opacity:1;
+  }
+  100%{
+    transform:translate3d(var(--x), calc(100svh + 80px), 0) rotate(var(--r));
+    opacity:0;
+  }
+}
+
+
+.closed-age{
+  margin-top:18px;
+  font-size:clamp(78px,22vw,112px);
+  line-height:.85;
+  font-weight:950;
+  letter-spacing:-.09em;
+  color:var(--accent);
+}
+
+
+.closed-gift{
+  width:82px;
+  height:82px;
+  margin:0 auto 26px;
+  border-radius:50%;
+  background:var(--accent);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-size:34px;
+  box-shadow:0 14px 30px rgba(116,67,49,.28);
+  transform:rotate(6deg);
+}
+
+
+.simple-footer{
+  align-items:center;
+  text-align:center;
+}
+.final-birthday{
+  width:100%;
+  font-size:clamp(42px,13vw,64px);
+  line-height:.9;
+  font-weight:950;
+  letter-spacing:-.08em;
+  color:var(--accent);
+  text-wrap:balance;
+}
+
+
+.scroll-area{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding-right:4px;
+  flex:1 1 auto;
+  -webkit-overflow-scrolling:touch;
+}
+.intro-copy{
+  margin-bottom:14px;
+}
+.fun-list{
+  display:grid;
+  gap:10px;
+  padding-bottom:8px;
+}
+.scroll-area::-webkit-scrollbar{
+  width:6px;
+}
+.scroll-area::-webkit-scrollbar-thumb{
+  background:rgba(185,120,90,.35);
+  border-radius:999px;
+}
+
+
+.final-birthday{
+  width:100%;
+  display:block;
+  text-align:center;
+  color:var(--accent);
+  font-size:clamp(42px, 13.5vw, 66px);
+  line-height:.88;
+  font-weight:950;
+  letter-spacing:-.09em;
+  white-space:nowrap;
+  transform:scaleX(.94);
+  transform-origin:center;
+}
+.final-birthday strong,
+.final-birthday span{
+  all:unset;
+}
+@media(max-width:380px){
+  .final-birthday{
+    font-size:clamp(38px, 12.6vw, 58px);
+    letter-spacing:-.1em;
+    transform:scaleX(.9);
+  }
+}
+@media(max-height:740px){
+  .final-birthday{
+    font-size:clamp(36px, 12vw, 56px);
+  }
+}
+
+
+.footer.simple-footer{
+  overflow:visible;
+}
+.final-birthday{
+  width:100%;
+  display:block;
+  box-sizing:border-box;
+  text-align:center;
+  color:var(--accent);
+  font-size:clamp(34px, 10.8vw, 50px);
+  line-height:.95;
+  font-weight:950;
+  letter-spacing:-.08em;
+  white-space:nowrap;
+  transform:none;
+  padding:0 8px 2px;
+}
+@media(max-width:380px){
+  .final-birthday{
+    font-size:clamp(31px, 10vw, 44px);
+    letter-spacing:-.075em;
+  }
+}
+@media(max-height:740px){
+  .final-birthday{
+    font-size:clamp(30px, 9.4vw, 42px);
+  }
+}
+
+
+.cat-duo{
+  width:min(250px, 72vw);
+  margin:0 auto 20px;
+}
+.cat-duo svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+.cat-duo .body-black,
+.cat-duo .head-black,
+.cat-duo .ear-black,
+.cat-duo .tail-black{
+  fill:#211b20;
+  stroke:#211b20;
+}
+.cat-duo .body-orange,
+.cat-duo .head-orange,
+.cat-duo .ear-orange,
+.cat-duo .tail-orange{
+  fill:#e8aa70;
+  stroke:#c9874f;
+}
+.cat-duo .tail-black,
+.cat-duo .tail-orange{
+  fill:none;
+  stroke-width:14;
+  stroke-linecap:round;
+}
+.cat-duo .muzzle,
+.cat-duo .chest,
+.cat-duo .paw-white{
+  fill:#fffaf5;
+}
+.cat-duo .eye{
+  fill:#2a211b;
+}
+.cat-duo .nose{
+  fill:#d98b8b;
+}
+.cat-duo .stripe{
+  fill:none;
+  stroke:#c9874f;
+  stroke-width:4;
+  stroke-linecap:round;
+}
+.cat-duo .heart{
+  fill:var(--accent);
+  opacity:.85;
+}
+@media(max-height:740px){
+  .cat-duo{
+    width:min(210px, 64vw);
+    margin-bottom:14px;
+  }
+}
+
+
+.cat-duo{
+  width:min(42svh, 72vw);
+  margin:0 auto 4px;
+}
+.cat-duo img{
+  width:100%;
+  height:auto;
+  display:block;
+}
+@media(max-height:740px){
+  .cat-duo{
+    width:min(34svh, 64vw);
+    margin-bottom:8px;
+  }
+}
+@media(max-height:620px){
+  .cat-duo{
+    width:min(28svh, 58vw);
+    margin-bottom:6px;
+  }
+}
+
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="hint">Toca per obrir el regal</div>
+
+  <button class="envelope-button" id="openButton" aria-expanded="false" aria-label="Obrir el regal">
+    <div class="envelope">
+      <section class="closed-ticket" aria-hidden="true">
+        <div class="ticket-fold"></div>
+        <div class="closed-content">
+          <div>
+            <div class="cat-duo" aria-hidden="true">
+              <img src="ells.png" alt="">
+            </div>
+            <h2 class="closed-title">Per molts<br><span>anys</span></h2>
+          </div>
+        </div>
+      </section>
+
+      <section class="voucher" role="document" aria-label="Vale regal ChatGPT Plus per KTA Sims">
+        <div class="inner">
+          <div class="top">
+            
+            <div class="date">Vàlid des d’avui per a totes les idees que encara han de sortir</div>
+          </div>
+
+          <h1>Vale <span class="highlight">por</span></h1>
+
+          <p class="subtitle">
+            Una subscripció de ChatGPT Plus per anar una mica dopada d’AI.
+          </p>
+
+          <div class="gift">
+            <small>El regal inclou</small>
+            <strong>ChatGPT Plus</strong>
+          </div>
+
+          <div class="scroll-area" aria-label="Idees divertides per fer amb ChatGPT Plus">
+            <p class="copy intro-copy">
+              Per tenir un petit assistent dopat d’AI sempre a mà. Per exemple:
+            </p>
+
+            <div class="fun-list">
+              <div class="chip"><strong>Inventar una campanya electoral per una croqueta</strong>Cruixent per fora, honesta per dins, compromesa amb el poble.</div>
+              <div class="chip"><strong>Inventar noms per olors molt concretes</strong>“Ascensor de platja”, “nevera pensativa”, “llibre vell amb drama”.</div>
+              <div class="chip"><strong>Inventar una història de terror sobre una notificació</strong>Va aparèixer a les 22:48 i deia: “tenim que hablar”.</div>
+<div class="chip"><strong>Inventar un himne per treure la brossa</strong>Curt, èpic i amb final olorós.</div>
+              <div class="chip"><strong>Fer una llista de coses petites que arreglen el dia</strong>Sol a la cara, una bona cançó, una resposta amable, patates.</div>
+              <div class="chip"><strong>Crear una llista de frases per quan no tens energia social</strong>“Avui estic en mode baixa bateria humana”.</div>
+<div class="chip"><strong>Escriure un discurs per al microones</strong>Agraint-li els serveis prestats i demanant-li que no faci sorolls sospitosos.</div>
+              <div class="chip"><strong>Inventar una conversa entre la nevera i el forn</strong>Una relació complicada entre fredor emocional i intensitat.</div>
+              <div class="chip"><strong>Fer una llista d’excuses per comprar una espelma</strong>Ambient, olor, autocura, decoració i perquè sí.</div>
+              <div class="chip"><strong>Fer una llista de coses que sempre es perden</strong>Tisores, carregadors, paciència, clips i la motivació.</div>
+              <div class="chip"><strong>Inventar una història per un mitjó orfe</strong>Va perdre la seva parella en circumstàncies tèxtils sospitoses.</div>
+<div class="chip"><strong>Crear un ritual per obrir factures</strong>Respirar, mirar de reüll, obrir, dramatitzar i seguir vivint.</div>
+              <div class="chip"><strong>Inventar un pla de vacances per una patata</strong>Sol, sorra, oli d’oliva i cap responsabilitat.</div>
+<div class="chip"><strong>Crear un menú de supervivència elegant</strong>Torrada amb coses, pasta amb intenció, arròs amb esperança.</div>
+<div class="chip"><strong>Fer una teoria sobre els mitjons desapareguts</strong>La rentadora sap més del que diu.</div>
+<div class="chip"><strong>Fer una guia de com semblar ocupada</strong>Mirar seriosa, obrir una pestanya important i dir “ho estic revisant”.</div>
+<div class="chip"><strong>Demanar consell a la teva jo del futur</strong>La que ja ha dormit, ha contestat el missatge i no ha deixat la rentadora dins.</div>
+<div class="chip"><strong>Fer comparatives absurdes però útils</strong>Què és millor: dutxa ara o persona nova demà?</div>
+              <div class="chip"><strong>Crear un pla per netejar sense entrar en mode drama</strong>Una zona, una cançó, una bossa i cap filosofia.</div>
+<div class="chip"><strong>Crear una guia de supervivència per tardes tontes</strong>Manta, beguda, zero decisions i permís oficial per no rendir.</div>
+              <div class="chip"><strong>Crear un himne per la fregona</strong>Heroïna humil dels diumenges que ningú celebra prou.</div>
+<div class="chip"><strong>Crear noms de colors inútilment precisos</strong>Gris reunió de dilluns, blau notificació pendent, verd tupper oblidat.</div>
+<div class="chip"><strong>Inventar un nom per al calaix del caos</strong>El Triangle de les Bermudes domèstic, amb piles i cables desconeguts.</div>
+<div class="chip"><strong>Inventar un diàleg entre dos objectes</strong>La cadira jutjant la roba acumulada i el llum intentant mantenir la calma.</div>
+<div class="chip"><strong>Crear un pla per no comprar coses random</strong>Esperar 24 hores, mirar l’espai disponible i preguntar-se: realment?</div>
+<div class="chip"><strong>Fer un pla per trobar una cosa perduda</strong>Inclou culpar el duende, revisar el lloc obvi i acceptar la derrota.</div>
+<div class="chip"><strong>Rebatejar tasques avorrides amb noms èpics</strong>Operació Rentadora, Projecte Nevera Digna, Missió Pols Zero.</div>
+              <div class="chip"><strong>Fer una llista de coses que donen pau visual</strong>Cables amagats, calaixos tancats, una taula sense molles.</div>
+<div class="chip"><strong>Posar nom a una planta dramàtica</strong>La Montserrat, el Cactus Malhumorat o Lady Photosynthesis.</div>
+              <div class="chip"><strong>Inventar un podcast fictici</strong>“Coses Que Hauria D’Haver Fet Ahir”, episodi 84.</div>
+              <div class="chip"><strong>Crear una llista de micro-luxes domèstics</strong>Sabó que fa bona olor, gel fred, tovallola neta, tassa preferida.</div>
+              <div class="chip"><strong>Crear un protocol per no contestar en calent</strong>Escriure, no enviar, respirar, editar i potser seguir sense enviar.</div>
+              <div class="chip"><strong>Crear una guia per sobreviure a una cua lenta</strong>Observar gent, inventar històries i no mirar el rellotge cada 6 segons.</div>
+<div class="chip"><strong>Fer una carta formal a una mosca pesada</strong>Benvolguda senyora mosca, li preguem que abandoni l’espai aeri immediatament.</div>
+              <div class="chip"><strong>Fer una llista de coses que fan olor de felicitat</strong>Pa torrat, cafè, roba neta, pluja i protector solar.</div>
+              <div class="chip"><strong>Crear una cerimònia per llençar un tupper sospitós</strong>Amb silenci, respecte i sense obrir-lo massa.</div>
+              <div class="chip"><strong>Fer un mapa emocional del supermercat</strong>La zona de snacks és esperança; la peixateria, compromís.</div>
+              <div class="chip"><strong>Fer un ranking de coses que fan ràbia però no prou per enfadar-se</strong>Com que es trenqui la punta del celo o que el wifi faci el misteriós.</div>
+              <div class="chip"><strong>Crear un manual per gestionar el calaix dels cables</strong>Identificar, desenredar, dubtar, guardar “per si acaso”.</div>
+              <div class="chip"><strong>Fer una guia per moments de “estic rara”</strong>Menjar, dutxa, caminar, no prendre decisions grans.</div>
+              <div class="chip"><strong>Crear una guia per fingir que entens una conversa tècnica</strong>Assentir, dir “té sentit” i preguntar “quin és el trade-off?”.</div>
+              <div class="chip"><strong>Fer una guia per comprar pa com si fos una missió</strong>Objectiu clar, ruta curta, evitar compres laterals.</div>
+<div class="chip"><strong>Inventar noms per playlists absurdes</strong>Netejar amb rancor, caminar com protagonista, cuinar sense fe.</div>
+              <div class="chip"><strong>Inventar noms per a dies tontos</strong>Dimarts viscoset, dijous amb soroll de nevera, diumenge en mode gelatina.</div>
+              <div class="chip"><strong>Crear un manual d’instruccions per al comandament de la tele</strong>Especialment per botons que ningú sap per què existeixen.</div>
+              <div class="chip"><strong>Inventar una crítica d’art per una taca a la paret</strong>Composició accidental, tensió cromàtica i misteri domèstic.</div>
+              <div class="chip"><strong>Fer un pla per ser productiva durant exactament 11 minuts</strong>I després celebrar-ho com si fos una fita olímpica.</div>
+              <div class="chip"><strong>Inventar noms per al teu nivell de cansament</strong>Cansada premium, cansada deluxe, cansada amb subtítols.</div>
+              <div class="chip"><strong>Inventar una entrevista amb el teu jo de dilluns</strong>Preguntes dures, respostes evasives i molt cafè.</div>
+<div class="chip"><strong>Fer una llista de mini alegries</strong>Llençols nets, dutxa llarga, cancel·lar un pla, trobar diners en una jaqueta.</div>
+<div class="chip"><strong>Buscar curiositats random</strong>Per què badallem, qui va inventar el tupper o si els flamencs són tan intensos.</div>
+              <div class="chip"><strong>Crear una guia per recollir roba de la cadira</strong>Negociar amb la muntanya tèxtil i recuperar territori.</div>
+              <div class="chip"><strong>Crear una llista de coses que són tècnicament fer feina</strong>Obrir el document, posar nom al document, mirar el document.</div>
+<div class="chip"><strong>Inventar avisos de seguretat per a la vida adulta</strong>Atenció: obrir l’app del banc pot provocar preguntes internes.</div>
+<div class="chip"><strong>Inventar un protocol per dies de “no puc més”</strong>Baixar expectatives, menjar alguna cosa, dutxa i mode mínim viable.</div>
+<div class="chip"><strong>Escriure un missatge sense sonar seca</strong>La versió humana de “ok”, “ja veurem” o “no em va bé”.</div>
+<div class="chip"><strong>Organitzar el caos digital</strong>Fotos, captures, carpetes, duplicats i final_final_bueno.</div>
+              <div class="chip"><strong>Fer una guia per preparar una maleta realista</strong>No, no necessites cinc looks “per si de cas”. O potser sí.</div>
+<div class="chip"><strong>Fer una guia per comprar una llibreta nova sense culpa</strong>Aquesta sí que serà la definitiva. Ara sí. Segur.</div>
+              <div class="chip"><strong>Fer un pla per no comprar una altra tassa</strong>Inclou acceptar que sí, que és preciosa, però no hi cap.</div>
+<div class="chip"><strong>Convertir una queixa en poesia dramàtica</strong>Oh bug etern, per què em mires així des del navegador?</div>
+<div class="chip"><strong>Fer un pla de reset mental de 15 minuts</strong>Respirar, ordenar una cosa, beure aigua i tornar al món.</div>
+<div class="chip"><strong>Crear una llista de preguntes per semblar culta en un museu</strong>Però sense haver llegit totes les cartel·les.</div>
+              <div class="chip"><strong>Inventar noms per a núvols amb actitud</strong>El Núvol Judgemental, la Patata Celestial, el Croissant Melancòlic.</div>
+<div class="chip"><strong>Crear un pla per semblar tranquil·la</strong>Respirar, assentir, beure aigua i no obrir 14 pestanyes més.</div>
+              <div class="chip"><strong>Fer un pla per una tarda de “no sé què em passa”</strong>Inclou manta, aigua, zero decisions i una mica de respecte pel caos intern.</div>
+              <div class="chip"><strong>Crear un menú per “avui menjo com una persona adulta”</strong>Sense complicar-se ni acabar menjant cereals de peu.</div>
+<div class="chip"><strong>Fer una llista de coses que donen gust</strong>Treure un plàstic protector, trobar aparcament, acabar una cosa petita.</div>
+              <div class="chip"><strong>Fer una anàlisi psicològica d’un coixí</strong>Ha vist massa migdiades i sap secrets.</div>
+<div class="chip"><strong>Inventar un reality show d’objectes de casa</strong>La torradora contra la cafetera: tensió, traïció i molles.</div>
+<div class="chip"><strong>Fer un pla per endreçar sense mudar-te</strong>Una superfície. Deu minuts. Cap decisió existencial.</div>
+              <div class="chip"><strong>Crear un diccionari de sorolls de casa</strong>Clonk sospitós, nyic emocional, plof administratiu.</div>
+              <div class="chip"><strong>Crear un pla per no obrir TikTok i desaparèixer</strong>Allunyar el mòbil com si fos un animal salvatge.</div>
+<div class="chip"><strong>Crear un pla de diumenge sense culpa</strong>Descansar, fer poca cosa, sentir que has fet alguna cosa i tornar a descansar.</div>
+              <div class="chip"><strong>Fer un discurs d’ànims per obrir una app del banc</strong>Sigues forta. Potser no serà tan greu. Potser.</div>
+<div class="chip"><strong>Saber què sopar sense entrar en crisi</strong>Amb tres coses a la nevera, zero energia i dignitat limitada.</div>
+              <div class="chip"><strong>Crear un pla d’emergència per convidats inesperats</strong>Amagar caos, encendre llum amable i fingir normalitat.</div>
+<div class="chip"><strong>Dissenyar una agenda per a un hàmster executiu</strong>Reunió amb la roda, snack estratègic i crisi existencial a les 16:30.</div>
+              <div class="chip"><strong>Inventar una conversa entre dues notificacions</strong>Una vol ser urgent, l’altra només busca atenció.</div>
+<div class="chip"><strong>Inventar categories de drama</strong>Drama real, drama estètic, drama de baixa intensitat, drama que es resol menjant.</div>
+<div class="chip"><strong>Crear una llista de coses que avui no cal solucionar</strong>Per no intentar arreglar l’univers abans de sopar.</div>
+<div class="chip"><strong>Fer una versió cute d’una tasca horrible</strong>No és ordenar papers, és arqueologia administrativa.</div>
+              <div class="chip"><strong>Fer una guia per contestar “jajaja” amb personalitat</strong>De rialla educada a rialla de complicitat real.</div>
+<div class="chip"><strong>Fer un tarot inventat per decidir què sopar</strong>La carta de La Croqueta indica abundància i zero ganes de cuinar.</div>
+              <div class="chip"><strong>Fer un pla per tornar a començar sense dir “dilluns començo”</strong>Començar ara, però petit i sense cerimònia.</div>
+              <div class="chip"><strong>Inventar un conte sobre una aspiradora heroica</strong>Va lluitar contra molles, cabells i la injustícia sota el sofà.</div>
+              <div class="chip"><strong>Inventar una teoria sobre per què sempre falta una tapa</strong>El tuppervers té lleis pròpies.</div>
+<div class="chip"><strong>Inventar un horòscop per al sofà</strong>Avui necessitaràs mantes, descans i evitar gent que fa molles.</div>
+<div class="chip"><strong>Fer un pla anti-mandra ultra amable</strong>Primer pas: mirar la tasca. Segon pas: no fugir. Tercer pas: ja veurem.</div>
+              <div class="chip"><strong>Crear un pla per ordenar fotos sense morir en l’intent</strong>Primer les borroses. Després les repetides. Després plorar una mica.</div>
+<div class="chip"><strong>Fer una carta de renúncia al cansament</strong>Benvolgut cansament, gràcies pels serveis, però ja no encaixes amb la nostra visió.</div>
+              <div class="chip"><strong>Fer una llista de coses que semblen de persona rica</strong>Tenir flors fresques, una safata bonica i saber on són les tisores.</div>
+              <div class="chip"><strong>Inventar un anunci de perfum absurd</strong>“Eau de No Me Da La Vida”, amb notes de cafè i agenda plena.</div>
+              <div class="chip"><strong>Crear un pla per una migdiada perfecta</strong>Durada, manta, alarma i acceptació del possible coma.</div>
+<div class="chip"><strong>Inventar noms de restaurants falsos</strong>La Croqueta Existencial, Casa Tupper, El Drama del Aguacate.</div>
+<div class="chip"><strong>Fer una review dramàtica d’una galeta</strong>Cruixent correcte, presència escènica notable, final una mica sec.</div>
+<div class="chip"><strong>Fer una review del dia</strong>Trama irregular, personatges cansats, bon gir amb el cafè de la tarda.</div>
+              <div class="chip"><strong>Fer una llista de coses que mereixen medalla</strong>Canviar funda nòrdica, trucar per telèfon, ordenar el rebost.</div>
+              <div class="chip"><strong>Crear un pla per entendre una factura sense odiar-ho tot</strong>Llegir títols, buscar imports i respirar abans de jutjar.</div>
+              <div class="chip"><strong>Inventar una marca de galetes fictícia</strong>Amb packaging cuqui i promesa emocional exagerada.</div>
+<div class="chip"><strong>Inventar noms per núvols</strong>El Gran Croissant, la Patata Filosòfica, el Núvol que Jutja.</div>
+              <div class="chip"><strong>Fer un pla per trobar motivació on no n’hi ha</strong>Buscar-ne poca. La justa. Una culleradeta.</div>
+              <div class="chip"><strong>Fer una guia per no entrar en una discussió absurda</strong>Detectar, esquivar, somriure, sortir per la porta mental.</div>
+<div class="chip"><strong>Preguntar coses que no preguntaries a Google</strong>Com quin tipus de persona seria una torradora si treballés en una oficina.</div>
+              <div class="chip"><strong>Crear un calendari de petites recompenses</strong>Una recompensa per cada tasca pesada que no hauries volgut fer.</div>
+<div class="chip"><strong>Fer una guia per gestionar una notificació que fa por</strong>Primer respirar. Després obrir. Després exagerar només si cal.</div>
+<div class="chip"><strong>Fer una història èpica sobre anar al súper</strong>Amb herois, obstacles, cues, ofertes i tomàquets decebedors.</div>
+<div class="chip"><strong>Dissenyar una cerimònia per tancar pestanyes</strong>Amb solemnitat, música i acceptació emocional.</div>
+              <div class="chip"><strong>Fer una guia per parlar amb atenció al client</strong>Amable però ferma, com una reina amb número de reclamació.</div>
+              <div class="chip"><strong>Crear un pla de supervivència per anar a IKEA</strong>Menjar abans, mesurar bé i no enamorar-se de 14 coses.</div>
+              <div class="chip"><strong>Inventar noms per a moods de diumenge</strong>Croqueta emocional, calma sospitosa, nostalgia premium.</div>
+<div class="chip"><strong>Fer un pla per semblar una adulta funcional</strong>Inclou aigua, calendari, respirar i obrir el mail sense por.</div>
+<div class="chip"><strong>Fer una llista de coses inútils però boniques</strong>Que no serveixen de res, però alegren una mica el cervell.</div>
+              <div class="chip"><strong>Inventar una festa temàtica absurda</strong>Nit del Tupper, Gala del Pijama, Festival de la Croqueta.</div>
+              <div class="chip"><strong>Fer una guia per triar entre dutxa o sofà</strong>Una decisió de gran impacte espiritual.</div>
+              <div class="chip"><strong>Fer un pla per mirar menys el mòbil</strong>Però sense fer veure que ara viuràs en una cabana sense wifi.</div>
+              <div class="chip"><strong>Fer un pla per passar de caos a caos bonic</strong>No cal solucionar-ho tot; només posar-ho una mica més fotogènic.</div>
+              <div class="chip"><strong>Fer un ranking de moments “això m’ho mereixo”</strong>Post dutxa, post recado, post mail difícil, post existir.</div>
+<div class="chip"><strong>Inventar una mascota per al teu humor</strong>Avui el teu humor és un mapache amb ulleres de sol i zero paciència.</div>
+              <div class="chip"><strong>Inventar noms per tipus de gana</strong>Gana real, gana d’avorriment, gana de formatge imaginari, gana emocional.</div>
+              <div class="chip"><strong>Inventar noms per a estats d’ànim estranys</strong>Com “tinc energia però només per mirar el sostre”.</div>
+<div class="chip"><strong>Fer un ranking emocional de snacks</strong>Snack de supervivència, snack de luxe, snack de no-em-parleu.</div>
+<div class="chip"><strong>Crear frases motivacionals poc motivacionals</strong>No cal brillar, amb no incendiar res avui ja anem bé.</div>
+              <div class="chip"><strong>Inventar una novel·la sobre una cullera perduda</strong>Amor, traïció i un calaix massa ple.</div>
+              <div class="chip"><strong>Fer un discurs motivacional per a una torrada</strong>Petita, cruixent i preparada per sostenir alvocat emocional.</div>
+              <div class="chip"><strong>Inventar una llegenda urbana sobre el comandament perdut</strong>Diuen que viu entre coixins i només apareix quan ja t’has aixecat.</div>
+<div class="chip"><strong>Fer un pla per contestar aquell missatge</strong>Tres versions: simpàtica, honesta i ninja.</div>
+<div class="chip"><strong>Crear un museu imaginari</strong>El Museu de Cables Que No Sabem De Què Són, amb exposició permanent.</div>
+<div class="chip"><strong>Crear un diccionari de paraules inventades</strong>Com mandritis: inflamació aguda de la mandra.</div>
+<div class="chip"><strong>Fer una auditoria emocional de la nevera</strong>Què hi ha, què fa pena i què necessita marxar discretament.</div>
+<div class="chip"><strong>Inventar títols per capítols de la vida</strong>La setmana que vaig tenir energia durant 40 minuts.</div>
+<div class="chip"><strong>Fer de copilota creativa</strong>Una empenteta quan el cervell diu “no avui, gràcies”.</div>
+              <div class="chip"><strong>Crear un pla per dir que no sense sentir-te fatal</strong>Curt, amable, ferm i sense fer una tesi doctoral.</div>
+<div class="chip"><strong>Inventar una biografia per a una tassa</strong>Una tassa que ha vist coses, cafès difícils i matins intensos.</div>
+<div class="chip"><strong>Crear un manual d’ús de tu mateixa</strong>Cafè necessari, coses que et molesten i instruccions de manteniment.</div>
+              <div class="chip"><strong>Crear una llista de coses que no són urgents però molesten</strong>Bombetes, cables, notificacions, aquell botó que no funciona.</div>
+<div class="chip"><strong>Fer una rutina matinal per algú que odia els matins</strong>Sense frases motivacionals tòxiques i amb cafè com a eix central.</div>
+<div class="chip"><strong>Inventar un alter ego productiu</strong>Una versió teva amb agenda, hidratació i zero tolerància al caos.</div>
+<div class="chip"><strong>Fer una entrevista imaginària al gat del veí</strong>Sobre la seva carrera, els seus silencis i el seu menyspreu selectiu.</div>
+              <div class="chip"><strong>Inventar noms per a carpetes de fotos</strong>Gossets random, menjar que semblava millor, screenshots importants potser.</div>
+              <div class="chip"><strong>Fer una guia per sobreviure a un grup de WhatsApp actiu</strong>Llegir en diagonal, silenciar amb amor i respondre quan sigui segur.</div>
+              <div class="chip"><strong>Inventar noms per al caos de cables</strong>La Serpentina Tecnològica, el Niu USB, l’Abisme HDMI.</div>
+<div class="chip"><strong>Fer una llista de coses que semblen fàcils però no ho són</strong>Plegar llençols ajustables, entendre una factura, acabar una tasca petita.</div>
+              <div class="chip"><strong>Inventar noms per a silencis incòmodes</strong>Silenci llarguet, silenci amb eco, silenci de “qui contesta ara?”.</div>
+              <div class="chip"><strong>Fer una predicció del futur immediat</strong>Spoiler: probablement buscaràs el carregador.</div>
+<div class="chip"><strong>Crear una oda al pijama</strong>Peça noble, companya fidel, uniforme oficial de la pau interior.</div>
+<div class="chip"><strong>Fer màgia petita</strong>Menys fricció, més flow i una mica més de temps per crear, pensar o riure.</div>
+<div class="chip"><strong>Fer una llista de microvictòries</strong>Respondre un missatge, rentar una tassa, tancar una pestanya, sobreviure a una reunió.</div>
+<div class="chip"><strong>Fer preguntes tontes però fascinants</strong>Per què els coloms caminen com si tinguessin una missió important?</div>
+              <div class="chip"><strong>Crear una llista de coses que haurien de tenir manual</strong>Relacions, llençols ajustables, apps del banc i tapes de tupper.</div>
+<div class="chip"><strong>Inventar premis per tasques domèstiques</strong>Millor interpretació fregant una paella, premi honorífic al tupper trobat.</div>
+              <div class="chip"><strong>Crear una guia per quan una cosa “només eren 5 minuts”</strong>Acceptar la mentida, ajustar expectatives i hidratar-se.</div>
+              <div class="chip"><strong>Inventar una excusa per no baixar les escombraries encara</strong>Amb argumentari, matisos i una mica de vergonya.</div>
+<div class="chip"><strong>Crear un menú de “no tinc ganes però he de menjar”</strong>Opcions dignes sense cuinar com si vingués un jurat.</div>
+<div class="chip"><strong>Fer un poema dolent a propòsit</strong>Per aniversaris, bromes internes o moments de vergonya controlada.</div>
+<div class="chip"><strong>Crear excuses elegants per no sortir</strong>Versió amable, versió misteriosa i versió “no puc amb la vida”.</div>
+              <div class="chip"><strong>Fer una carta d’amor a una manta</strong>Per la seva constància, calidesa i capacitat d’arreglar tardes.</div>
+              <div class="chip"><strong>Fer una guia per parlar amb una persona intensa</strong>Somriure, assentir, respirar i buscar una sortida amb elegància.</div>
+              <div class="chip"><strong>Crear una guia per quan tot fa mandra</strong>Reduir, simplificar, menjar alguna cosa i no fer-se la valenta.</div>
+            </div>
+          </div>
+
+          <div class="footer simple-footer">
+            <div class="final-birthday">Per molts anys</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </button>
+</main>
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+const scene = document.getElementById("scene");
+const button = document.getElementById("openButton");
+const confettiLayer = document.getElementById("confettiLayer");
+
+function launchConfetti() {
+  const colors = ["#b9785a", "#744331", "#e8c8a6", "#ffffff", "#f2d36b"];
+  const pieces = 72;
+
+  confettiLayer.innerHTML = "";
+
+  for (let i = 0; i < pieces; i++) {
+    const piece = document.createElement("span");
+    const startX = Math.random() * 100;
+    const drift = (Math.random() * 220 - 110) + "px";
+    const rotation = (Math.random() * 900 - 450) + "deg";
+    const delay = (Math.random() * 0.22) + "s";
+    const duration = (1.45 + Math.random() * 0.75) + "s";
+
+    piece.className = "confetti-piece";
+    piece.style.left = startX + "vw";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.setProperty("--x", drift);
+    piece.style.setProperty("--r", rotation);
+    piece.style.animationDelay = delay;
+    piece.style.animationDuration = duration;
+
+    if (Math.random() > 0.55) {
+      piece.style.width = "7px";
+      piece.style.height = "7px";
+      piece.style.borderRadius = "50%";
+    }
+
+    confettiLayer.appendChild(piece);
+  }
+
+  window.setTimeout(() => {
+    confettiLayer.innerHTML = "";
+  }, 2600);
+}
+
+button.addEventListener("click", () => {
+  const wasOpen = scene.classList.contains("open");
+
+  if (wasOpen) {
+    scene.classList.remove("open");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", "Obrir el regal");
+  } else {
+    scene.classList.add("open");
+    button.setAttribute("aria-expanded", "true");
+    button.setAttribute("aria-label", "Regal obert");
+    launchConfetti();
+  }
+});
+</script>
+</body>
+</html>
